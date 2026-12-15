@@ -33,7 +33,10 @@ New-Item -ItemType Directory -Path $SecretsBackupDir -Force | Out-Null
 # 1. Web + .nojekyll + .well-known
 Copy-Item -Path "$WebBuildDir\*" -Destination (Join-Path $ReleaseDir "web") -Recurse -Force
 Copy-Item -Path (Join-Path $WebBuildDir ".nojekyll") -Destination (Join-Path $ReleaseDir "web\.nojekyll") -Force
-Copy-Item -Path (Join-Path $WebBuildDir ".well-known") -Destination (Join-Path $ReleaseDir "web\.well-known") -Recurse -Force
+$releaseWebWellKnown = Join-Path $ReleaseDir "web\.well-known"
+if (Test-Path $releaseWebWellKnown) { Remove-Item $releaseWebWellKnown -Recurse -Force }
+New-Item -ItemType Directory -Path $releaseWebWellKnown -Force | Out-Null
+Copy-Item -Path (Join-Path $WebBuildDir ".well-known\assetlinks.json") -Destination (Join-Path $releaseWebWellKnown "assetlinks.json") -Force
 Copy-Item -Path (Join-Path $WebBuildDir ".well-known\assetlinks.json") -Destination (Join-Path $ReleaseDir "well-known\assetlinks.json") -Force
 
 # 2. Android signed AAB & APK (without copying keystore inside public release dir unless needed; keep keystore in signing/keys & SecretsBackupDir)
