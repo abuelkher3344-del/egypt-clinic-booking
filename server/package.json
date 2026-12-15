@@ -1,0 +1,26 @@
+{
+  "name": "egypt-clinic-booking-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Backend API server for Egypt Clinic & Veterinary Booking System with node:sqlite atomic anti-overlap locks, AES-256-GCM encryption, and RBAC",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test:api": "tsx scripts/verify-api.ts"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.5.0",
+    "express": "^5.1.0"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.1",
+    "@types/node": "^22.15.3",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.3"
+  }
+}

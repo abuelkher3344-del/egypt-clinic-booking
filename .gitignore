@@ -1,0 +1,35 @@
+# Secrets & Local Environment
+.env
+server/.env
+*.env.local
+signing/keys/
+*.keystore
+*.jks
+signing-info.txt
+sha256.txt
+
+# Android Build Outputs & Release Packages
+*.aab
+*.apk
+build/
+final-release-package/
+بيانات التطبيق الكاملة/
+
+# Dependencies & Build Artifacts
+node_modules/
+app/node_modules/
+server/node_modules/
+app/dist/
+server/dist/
+*.tsbuildinfo
+
+# Local SQLite Databases & Logs
+server/data/*.db
+server/data/*.db-wal
+server/data/*.db-shm
+server/data/*.db-journal
+*.log
+
+# OS / Editor
+.DS_Store
+Thumbs.db

@@ -1,0 +1,55 @@
+{
+  "packageId": "io.github.abuelkher3344_del.egyptclinicbooking",
+  "host": "abuelkher3344-del.github.io",
+  "name": "مركز الشفاء — حجز العيادات",
+  "launcherName": "حجز العيادة",
+  "display": "standalone",
+  "themeColor": "#0F766E",
+  "themeColorDark": "#0B141A",
+  "navigationColor": "#F5F8F7",
+  "navigationColorDark": "#0B141A",
+  "navigationDividerColor": "#D7E3E0",
+  "navigationDividerColorDark": "#1F2E36",
+  "backgroundColor": "#F5F8F7",
+  "enableNotifications": true,
+  "startUrl": "/egypt-clinic-booking/",
+  "iconUrl": "https://abuelkher3344-del.github.io/egypt-clinic-booking/icons/icon-512.png",
+  "maskableIconUrl": "https://abuelkher3344-del.github.io/egypt-clinic-booking/icons/icon-512-maskable.png",
+  "splashScreenFadeOutDuration": 250,
+  "signingKey": {
+    "path": "../../signing/keys/android.keystore",
+    "alias": "egyptclinicbooking"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://abuelkher3344-del.github.io/egypt-clinic-booking/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://abuelkher3344-del.github.io/egypt-clinic-booking/",
+  "minSdkVersion": 24,
+  "orientation": "default",
+  "fingerprints": [
+    {
+      "name": "release",
+      "value": "DE:09:EF:E1:EE:C9:91:A4:52:8A:58:DF:0D:99:AD:F2:96:B7:B0:7A:77:A2:3F:52:53:87:F6:B8:AF:93:AA:FF"
+    }
+  ],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": [],
+  "protocolHandlers": [],
+  "fileHandlers": [],
+  "launchHandlerClientMode": "",
+  "displayOverride": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "appVersion": "1.0.0"
+}

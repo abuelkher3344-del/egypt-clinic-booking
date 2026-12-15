@@ -1,0 +1,16 @@
+{
+  "name": "egypt-clinic-booking",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Egypt Clinic & Veterinary Booking System (EGP, Africa/Cairo, Strict Anti-Overlap Engine, RTL PWA + TWA Android)",
+  "scripts": {
+    "dev": "npm --prefix app run dev",
+    "server:dev": "npm --prefix server run dev",
+    "server:build": "npm --prefix server run build",
+    "server:start": "npm --prefix server run start",
+    "build": "npm --prefix server run build && npm --prefix app run build",
+    "preview": "npm --prefix app run preview",
+    "typecheck": "npm --prefix server run typecheck && npm --prefix app run typecheck",
+    "test:api": "npm --prefix server run test:api"
+  }
+}

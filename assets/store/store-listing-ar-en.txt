@@ -1,0 +1,21 @@
+=== Google Play Store Listing (Arabic & English) ===
+Package ID: io.github.abuelkher3344_del.egyptclinicbooking
+Category: Medical
+Privacy Policy URL: https://abuelkher3344-del.github.io/egypt-clinic-booking/privacy.html
+Support Email: abuelkher3344@gmail.com
+
+--- Arabic ---
+Title (30 chars max): حجز العيادات الطبية والبيطرية
+Short Description: احجز موعدك الطبي أو البيطري في مصر بالجنيه المصري بدون تداخل مواعيد مع تأكيد واتساب.
+Full Description:
+المنظومة المصرية المتكاملة لحجز وإدارة مواعيد العيادات والمراكز الطبية والبيطرية بالجنيه المصري (EGP) وتوقيت القاهرة:
+• وضعان مرنان: وضع العيادات والمستشفيات البشرية ووضع العيادات البيطرية.
+• منع تداخل المواعيد بشكل صارم: الساعة المحجوزة تُغلق فوراً باليوم والتاريخ.
+• رقم مرجعي فريد لكل حجز مع زر تأكيد مباشر عبر واتساب.
+• دعم الوضعين الفاتح والداكن وواجهة عربية مريحة.
+
+--- English ---
+Title: Egypt Clinic & Vet Booking
+Short Description: Book human & veterinary clinic appointments in Egypt (EGP) with zero double-booking.
+Full Description:
+Complete Egyptian medical & veterinary clinic booking system in EGP (Africa/Cairo timezone) with strict anti-overlap slot locking, instant reference codes, WhatsApp confirmation, and full RTL Light/Dark experience.
