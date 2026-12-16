@@ -33,3 +33,9 @@ server/data/*.db-journal
 # OS / Editor
 .DS_Store
 Thumbs.db
+# Security & Build Hygiene
+*.p12
+*.pem
+.env.*
+!.env.example
+dist/

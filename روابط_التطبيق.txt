@@ -1,0 +1,12 @@
+﻿لينك الموبايل: https://abuelkher3344-del.github.io/egypt-clinic-booking/ (جاهز + حزمة Google Play الموقّعة egypt-clinic-booking-release.aab و egypt-clinic-booking-release.apk)
+لينك الكمبيوتر: https://abuelkher3344-del.github.io/egypt-clinic-booking/
+لينك التجربة: https://abuelkher3344-del.github.io/egypt-clinic-booking/ (الرابط المباشر الموحّد)
+
+================================================================================
+بيانات إضافية — حجز العيادات مصر (EgyptClinicBooking v1.0.0)
+================================================================================
+- مستودع GitHub: https://github.com/abuelkher3344-del/egypt-clinic-booking
+- سياسة الخصوصية: https://abuelkher3344-del.github.io/egypt-clinic-booking/privacy.html
+- ملف Digital Asset Links: https://abuelkher3344-del.github.io/egypt-clinic-booking/.well-known/assetlinks.json
+- معرف الحزمة (Package ID): io.github.abuelkher3344_del.egyptclinicbooking
+- ملف AAB الجاهز لـ Google Play: النشر النهائي والـ AAB\android\egypt-clinic-booking-release.aab
