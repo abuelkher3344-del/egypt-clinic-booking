@@ -39,3 +39,14 @@ Thumbs.db
 .env.*
 !.env.example
 dist/
+
+# Mandatory Secrets & Signing Protection
+*.key
+*signing-info*
+security_keys/
+*.idsig
+admin-and-env-info.txt
+مهم_جداً_لا_غنى_عنه/
+التحديثات المستقبلية والباسورد/
+الكلمات السرية ومفاتيح التحديثات المستقبلية/
+ملفات البيئة السرية/
