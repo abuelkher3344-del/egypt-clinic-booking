@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.abuelkher3344_del.egyptclinicbooking",
+      "sha256_cert_fingerprints": [
+        "DE:09:EF:E1:EE:C9:91:A4:52:8A:58:DF:0D:99:AD:F2:96:B7:B0:7A:77:A2:3F:52:53:87:F6:B8:AF:93:AA:FF"
+      ]
+    }
+  }
+]

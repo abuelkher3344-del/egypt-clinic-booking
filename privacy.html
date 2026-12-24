@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>سياسة الخصوصية وحماية وعزل البيانات — بيان (EgyptClinicBooking)</title>
+    <style>
+      body { font-family: 'Cairo', Tahoma, sans-serif; background: #f5f8f7; color: #142322; margin: 0; padding: 24px; line-height: 1.8; }
+      .card { max-width: 820px; margin: 0 auto; background: #fff; border: 1px solid #d7e3e0; border-radius: 20px; padding: 28px; box-shadow: 0 8px 30px rgba(15, 118, 110, 0.06); }
+      h1 { color: #0f766e; margin-top: 0; }
+      h2 { color: #115e59; font-size: 1.15rem; margin-top: 22px; }
+      .badge { display: inline-block; background: #ccfbf1; color: #115e59; padding: 4px 12px; border-radius: 999px; font-weight: 700; font-size: 0.85rem; }
+      ul { padding-right: 20px; }
+      a { color: #0f766e; font-weight: 700; }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <span class="badge">بيان v2.0.0 • معيار العزل التام للبيانات (Zero Cross-Tenant Leakage)</span>
+      <h1>سياسة الخصوصية وحماية البيانات — تطبيق بيان (EgyptClinicBooking)</h1>
+      <p><strong>تاريخ التحديث:</strong> 2026-12-24 — <strong>الناشر:</strong> أبو الخير للتقنية (محمود أبو الخير) — <strong>البريد:</strong> <a href="mailto:abuelkher3344@gmail.com">abuelkher3344@gmail.com</a></p>
+
+      <h2>1. الفصل التام بين الكود والبيانات</h2>
+      <p>يعتمد تطبيق <strong>بيان (EgyptClinicBooking)</strong> قاعدة معمارية ثابتة تفصل طبقة الواجهات والمنطق البرمجي عن بيانات العملاء ومفاتيحهم وملفاتهم. لا تؤدي أي تحديثات برمجية إلى مسح أو دمج أو استبدال بيانات أي مركز أو عيادة.</p>
+
+      <h2>2. العزل الكامل بين العملاء (Zero Cross-Tenant Leakage)</h2>
+      <ul>
+        <li><strong>نسخة العرض التجريبية (Demo/Portal):</strong> تعمل ببيانات تجريبية معزولة ومصفّرة فقط ولا تحتوي على أي بيانات حقيقية لأي مريض أو عيادة.</li>
+        <li><strong>النسخة الأونلاين لكل عميل:</strong> قاعدة بيانات SQLite مستقلة فيزيائياً لكل مركز (DB-per-Tenant) مع مفتاح وصول مستقل <code>X-Tenant-Key</code> وربط صارم للجلسات <code>JWT tenantId</code>.</li>
+        <li><strong>النسخة الأوفلاين المحلية:</strong> تخزين معزول ببادئة خاصة بكل عميل مع تشفير النسخ الاحتياطية بـ <strong>AES-256-GCM</strong> و<strong>PBKDF2-SHA256</strong>.</li>
+      </ul>
+
+      <h2>3. التشفير وحماية السجلات الطبية والبيطرية</h2>
+      <p>يتم تشفير أرقام الهواتف والواتساب والعناوين والملاحظات والسجلات الطبية والبيطرية بمفاتيح مشتقة لكل عميل على حدة عبر <code>HKDF-SHA256</code>، وتُسجَّل العمليات الحساسة داخل سجل تدقيق أمني (Audit Log).</p>
+
+      <h2>4. منع تداخل المواعيد وحقوق المستخدم</h2>
+      <p>يُقفل كل موعد ذرياً بالطبيب والتاريخ والساعة والدقيقة والثانية لمنع أي تعارض أو حجز مزدوج. يمكنك حذف بيانات نسخة العرض التجريبية من داخل مركز العزل، أو طلب حذف بيانات حسابك عبر التواصل المباشر مع إدارة العيادة أو المطور على <a href="mailto:abuelkher3344@gmail.com">abuelkher3344@gmail.com</a>.</p>
+
+      <p><a href="./">← العودة إلى تطبيق بيان</a></p>
+    </main>
+  </body>
+</html>
