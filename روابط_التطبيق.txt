@@ -1,12 +1,15 @@
-﻿لينك الموبايل: https://abuelkher3344-del.github.io/egypt-clinic-booking/ (جاهز + حزمة Google Play الموقّعة egypt-clinic-booking-release.aab و egypt-clinic-booking-release.apk)
+لينك الموبايل: https://abuelkher3344-del.github.io/egypt-clinic-booking/
 لينك الكمبيوتر: https://abuelkher3344-del.github.io/egypt-clinic-booking/
-لينك التجربة: https://abuelkher3344-del.github.io/egypt-clinic-booking/ (الرابط المباشر الموحّد)
+لينك التجربة: https://abuelkher3344-del.github.io/egypt-clinic-booking/ (الرابط المباشر الموحد)
 
 ================================================================================
-بيانات إضافية — حجز العيادات مصر (EgyptClinicBooking v1.0.0)
+بيانات إضافية — بيان / حجز العيادات الطبية والبيطرية (EgyptClinicBooking v2.0.0)
 ================================================================================
+- ملفات التحميل / الإصدار: egypt-clinic-booking-release.apk و egypt-clinic-booking-release.aab (AAB\egypt-clinic-booking-release.aab و النشر النهائي والـ AAB\android\egypt-clinic-booking-release.aab)
 - مستودع GitHub: https://github.com/abuelkher3344-del/egypt-clinic-booking
 - سياسة الخصوصية: https://abuelkher3344-del.github.io/egypt-clinic-booking/privacy.html
 - ملف Digital Asset Links: https://abuelkher3344-del.github.io/egypt-clinic-booking/.well-known/assetlinks.json
 - معرف الحزمة (Package ID): io.github.abuelkher3344_del.egyptclinicbooking
-- ملف AAB الجاهز لـ Google Play: النشر النهائي والـ AAB\android\egypt-clinic-booking-release.aab
+- بصمة SHA-256: DE:09:EF:E1:EE:C9:91:A4:52:8A:58:DF:0D:99:AD:F2:96:B7:B0:7A:77:A2:3F:52:53:87:F6:B8:AF:93:AA:FF
+- قالب العزل المشترك: core/tenant-isolation/ (محفوظ أيضاً في بيانات التطبيق\قالب_العزل_المشترك_tenant-isolation)
+- معيار الأمان: فصل تام بين الكود والبيانات + صفر تسرب بين العملاء (DB-per-Tenant + HKDF AES-256-GCM + JWT Tenant Binding)

@@ -1,8 +1,8 @@
 {
   "packageId": "io.github.abuelkher3344_del.egyptclinicbooking",
   "host": "abuelkher3344-del.github.io",
-  "name": "مركز الشفاء — حجز العيادات",
-  "launcherName": "حجز العيادة",
+  "name": "بيان — حجز العيادات الطبية والبيطرية",
+  "launcherName": "بيان للعيادات",
   "display": "standalone",
   "themeColor": "#0F766E",
   "themeColorDark": "#0B141A",
@@ -20,8 +20,8 @@
     "path": "../../signing/keys/android.keystore",
     "alias": "egyptclinicbooking"
   },
-  "appVersionName": "1.0.0",
-  "appVersionCode": 1,
+  "appVersionName": "2.0.0",
+  "appVersionCode": 2,
   "shortcuts": [],
   "generatorApp": "bubblewrap-cli",
   "webManifestUrl": "https://abuelkher3344-del.github.io/egypt-clinic-booking/manifest.webmanifest",
@@ -51,5 +51,5 @@
     "standalone",
     "minimal-ui"
   ],
-  "appVersion": "1.0.0"
+  "appVersion": "2.0.0"
 }

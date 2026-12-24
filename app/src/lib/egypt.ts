@@ -97,16 +97,21 @@ export function getCairoNow() {
     day: '2-digit',
     hour: '2-digit',
     minute: '2-digit',
+    second: '2-digit',
     hour12: false,
   });
   const parts = Object.fromEntries(fmt.formatToParts(now).map((p) => [p.type, p.value]));
   const hour = Number(parts.hour === '24' ? '0' : parts.hour);
   const minute = Number(parts.minute);
+  const second = Number(parts.second || '0');
   const date = `${parts.year}-${parts.month}-${parts.day}`;
+  const time = `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
   return {
     date,
     minutes: hour * 60 + minute,
-    time: `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`,
+    seconds: hour * 3600 + minute * 60 + second,
+    time,
+    timeHms: `${time}:${String(second).padStart(2, '0')}`,
     dayOfWeek: getDayOfWeek(date),
   };
 }
@@ -133,9 +138,21 @@ export function addDays(dateStr: string, days: number): string {
   return dt.toISOString().slice(0, 10);
 }
 
+export function normalizeTimeToHms(input: string): string {
+  const t = String(input || '').trim();
+  if (/^\d{2}:\d{2}$/.test(t)) return `${t}:00`;
+  if (/^\d{2}:\d{2}:\d{2}$/.test(t)) return t;
+  throw new Error('صيغة الوقت يجب أن تكون HH:MM أو HH:MM:SS');
+}
+
 export function parseTimeToMinutes(timeStr: string): number {
-  const [hh, mm] = timeStr.split(':').map(Number);
+  const [hh, mm] = normalizeTimeToHms(timeStr).split(':').map(Number);
   return hh * 60 + mm;
+}
+
+export function parseTimeToSeconds(timeStr: string): number {
+  const [hh, mm, ss] = normalizeTimeToHms(timeStr).split(':').map(Number);
+  return hh * 3600 + mm * 60 + ss;
 }
 
 export function minutesToTime(totalMinutes: number): string {
@@ -144,10 +161,21 @@ export function minutesToTime(totalMinutes: number): string {
   return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
 }
 
-export function formatArabicTime12h(timeStr: string): string {
-  const [hh, mm] = timeStr.split(':').map(Number);
+export function secondsToTimeHms(totalSeconds: number): string {
+  const c = Math.max(0, Math.min(86399, Math.floor(totalSeconds)));
+  const hh = Math.floor(c / 3600);
+  const mm = Math.floor((c % 3600) / 60);
+  const ss = c % 60;
+  return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
+}
+
+export function formatArabicTime12h(timeStr: string, includeSeconds = false): string {
+  const [hh, mm, ss] = normalizeTimeToHms(timeStr).split(':').map(Number);
   const period = hh >= 12 ? 'م' : 'ص';
   const h12 = hh % 12 === 0 ? 12 : hh % 12;
+  if (includeSeconds) {
+    return `${String(h12).padStart(2, '0')}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')} ${period}`;
+  }
   return `${String(h12).padStart(2, '0')}:${String(mm).padStart(2, '0')} ${period}`;
 }
 
@@ -162,6 +190,7 @@ export function buildWhatsAppUrl(params: {
   serviceName: string;
   animalType?: string | null;
   petName?: string | null;
+  isHomeVisit?: boolean;
   dayNameAr: string;
   appointmentDate: string;
   startTime: string;
@@ -169,21 +198,26 @@ export function buildWhatsAppUrl(params: {
   priceEgp: number;
   address: string;
 }): string {
-  const norm = normalizeEgyptPhone(params.clinicWhatsapp);
-  const intl = `20${norm.slice(1)}`;
+  let intl = '201012345678';
+  try {
+    const norm = normalizeEgyptPhone(params.clinicWhatsapp);
+    intl = `20${norm.slice(1)}`;
+  } catch {
+    // keep fallback
+  }
   const lines = [
     `السلام عليكم، تأكيد حجز موعد في *${params.clinicName}*`,
     `رقم المرجع: *${params.referenceCode}*`,
-    `النوع: ${params.mode === 'human' ? 'عيادة / رعاية بشرية' : 'عيادة بيطرية'}`,
+    `القسم: ${params.mode === 'human' ? 'القسم الطبي البشري' : 'القسم البيطري'}${params.isHomeVisit ? ' (زيارة منزلية)' : ''}`,
     `الاسم: ${params.customerName}`,
     `الموبايل: ${params.customerPhone}`,
     params.mode === 'vet' && params.animalType
       ? `نوع الحيوان: ${params.animalType}${params.petName ? ` (${params.petName})` : ''}`
       : '',
     `الطبيب / المختص: ${params.providerName}`,
-    `الخدمة / الزيارة: ${params.serviceName}`,
+    `الخدمة: ${params.serviceName}`,
     `اليوم والتاريخ: ${params.dayNameAr} - ${params.appointmentDate}`,
-    `الساعة: ${formatArabicTime12h(params.startTime)} (المدة: ${params.durationMinutes} دقيقة)`,
+    `التوقيت المقفل: ${formatArabicTime12h(params.startTime, true)} (المدة: ${params.durationMinutes} دقيقة)`,
     `التكلفة: ${params.priceEgp} ج.م`,
     `العنوان: ${params.address}`,
   ].filter(Boolean);

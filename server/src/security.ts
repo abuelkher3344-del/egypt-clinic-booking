@@ -1,12 +1,12 @@
 import crypto from 'node:crypto';
 import type { AuthTokenPayload, BookingMode } from './types.js';
 
-function getEncryptionKey(): Buffer {
+function getEncryptionKeyHex(): string {
   const hex = process.env.DATA_ENCRYPTION_KEY || '';
   if (!/^[0-9a-fA-F]{64}$/.test(hex)) {
     throw new Error('DATA_ENCRYPTION_KEY must be a 64-character hex string (32 bytes).');
   }
-  return Buffer.from(hex, 'hex');
+  return hex;
 }
 
 function getPhoneHmacKey(): string {
@@ -23,6 +23,26 @@ function getJwtSecret(): string {
     throw new Error('JWT_SECRET must be configured.');
   }
   return secret;
+}
+
+/**
+ * Derives an isolated AES-256 encryption key strictly scoped to one tenant_id.
+ * Ciphertext from Tenant A can NEVER be decrypted with Tenant B's key.
+ */
+export function deriveTenantKey(tenantId: string): Buffer {
+  const masterKey = Buffer.from(getEncryptionKeyHex(), 'hex');
+  const cleanTenant = String(tenantId || '').trim().toLowerCase();
+  if (!cleanTenant) {
+    throw new Error('tenantId is required for encryption key derivation.');
+  }
+  const derived = crypto.hkdfSync(
+    'sha256',
+    masterKey,
+    Buffer.from(cleanTenant, 'utf8'),
+    Buffer.from('aek-clinic-tenant-v2', 'utf8'),
+    32
+  );
+  return Buffer.from(derived);
 }
 
 export function toAsciiDigits(input: string): string {
@@ -79,22 +99,24 @@ export function verifyPassword(password: string, stored: string): boolean {
   return crypto.timingSafeEqual(derived, expected);
 }
 
-export function encryptField(plaintext: string): string {
-  const key = getEncryptionKey();
+export function encryptField(plaintext: string, tenantId: string): string {
+  const key = deriveTenantKey(tenantId);
   const iv = crypto.randomBytes(12);
   const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
+  cipher.setAAD(Buffer.from(tenantId, 'utf8'));
   const encrypted = Buffer.concat([cipher.update(plaintext, 'utf8'), cipher.final()]);
   const tag = cipher.getAuthTag();
   return `${iv.toString('base64')}:${tag.toString('base64')}:${encrypted.toString('base64')}`;
 }
 
-export function decryptField(payload: string | null | undefined): string {
+export function decryptField(payload: string | null | undefined, tenantId: string): string {
   if (!payload) return '';
   const parts = payload.split(':');
   if (parts.length !== 3) return '';
   const [ivB64, tagB64, encB64] = parts;
-  const key = getEncryptionKey();
+  const key = deriveTenantKey(tenantId);
   const decipher = crypto.createDecipheriv('aes-256-gcm', key, Buffer.from(ivB64, 'base64'));
+  decipher.setAAD(Buffer.from(tenantId, 'utf8'));
   decipher.setAuthTag(Buffer.from(tagB64, 'base64'));
   const decrypted = Buffer.concat([
     decipher.update(Buffer.from(encB64, 'base64')),
@@ -103,11 +125,76 @@ export function decryptField(payload: string | null | undefined): string {
   return decrypted.toString('utf8');
 }
 
-export function hmacPhone(normalizedPhone: string): string {
+export function hmacPhone(normalizedPhone: string, tenantId: string): string {
   return crypto
     .createHmac('sha256', getPhoneHmacKey())
-    .update(normalizedPhone)
+    .update(`${tenantId}:${normalizedPhone}`)
     .digest('hex');
+}
+
+export function encryptBackupPayload(data: string, passphrase: string, tenantId: string) {
+  const salt = crypto.randomBytes(16);
+  const iv = crypto.randomBytes(12);
+  const iterations = 120_000;
+  const key = crypto.pbkdf2Sync(passphrase, salt, iterations, 32, 'sha256');
+  const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
+  cipher.setAAD(Buffer.from(`egypt-clinic-booking:${tenantId}`, 'utf8'));
+  const ciphertext = Buffer.concat([cipher.update(data, 'utf8'), cipher.final()]);
+  const tag = cipher.getAuthTag();
+  const combined = Buffer.concat([ciphertext, tag]);
+  const checksumSha256 = crypto.createHash('sha256').update(data, 'utf8').digest('hex');
+  return {
+    schemaVersion: '2.0.0' as const,
+    appId: 'egypt-clinic-booking',
+    tenantId,
+    exportedAt: new Date().toISOString(),
+    checksumSha256,
+    kdf: 'PBKDF2-SHA256' as const,
+    iterations,
+    saltBase64: salt.toString('base64'),
+    ivBase64: iv.toString('base64'),
+    ciphertextBase64: combined.toString('base64'),
+  };
+}
+
+export function decryptBackupPayload(
+  envelope: {
+    schemaVersion: string;
+    appId: string;
+    tenantId: string;
+    checksumSha256: string;
+    iterations?: number;
+    saltBase64: string;
+    ivBase64: string;
+    ciphertextBase64: string;
+  },
+  passphrase: string,
+  expectedTenantId: string
+): string {
+  if (envelope.appId !== 'egypt-clinic-booking') {
+    throw new Error('مرفوض أمنياً: النسخة الاحتياطية تخص تطبيقاً مختلفاً.');
+  }
+  if (envelope.tenantId !== expectedTenantId) {
+    throw new Error(
+      `مرفوض أمنياً (Zero Cross-Tenant Leakage): النسخة تخص (${envelope.tenantId}) ولا يمكن استيرادها داخل (${expectedTenantId}).`
+    );
+  }
+  const salt = Buffer.from(envelope.saltBase64, 'base64');
+  const iv = Buffer.from(envelope.ivBase64, 'base64');
+  const combined = Buffer.from(envelope.ciphertextBase64, 'base64');
+  if (combined.length < 16) throw new Error('ملف النسخة المشفرة تالف.');
+  const tag = combined.subarray(combined.length - 16);
+  const ciphertext = combined.subarray(0, combined.length - 16);
+  const key = crypto.pbkdf2Sync(passphrase, salt, envelope.iterations || 120_000, 32, 'sha256');
+  const decipher = crypto.createDecipheriv('aes-256-gcm', key, iv);
+  decipher.setAAD(Buffer.from(`egypt-clinic-booking:${expectedTenantId}`, 'utf8'));
+  decipher.setAuthTag(tag);
+  const plain = Buffer.concat([decipher.update(ciphertext), decipher.final()]).toString('utf8');
+  const hash = crypto.createHash('sha256').update(plain, 'utf8').digest('hex');
+  if (hash !== envelope.checksumSha256) {
+    throw new Error('فشل التحقق من سلامة النسخة (SHA-256 mismatch).');
+  }
+  return plain;
 }
 
 function base64UrlEncode(buf: Buffer | string): string {
@@ -121,7 +208,13 @@ function base64UrlDecode(str: string): Buffer {
   return Buffer.from(s, 'base64');
 }
 
-export function signToken(payload: Omit<AuthTokenPayload, 'iat' | 'exp'>, ttlSeconds = 60 * 60 * 24 * 7): string {
+export function signToken(
+  payload: Omit<AuthTokenPayload, 'iat' | 'exp'>,
+  ttlSeconds = 60 * 60 * 24 * 7
+): string {
+  if (!payload.tenantId) {
+    throw new Error('tenantId is required in JWT payload.');
+  }
   const now = Math.floor(Date.now() / 1000);
   const fullPayload: AuthTokenPayload = {
     ...payload,
@@ -148,7 +241,7 @@ export function verifyToken(token: string): AuthTokenPayload | null {
     }
     const parsed = JSON.parse(base64UrlDecode(payloadB64).toString('utf8')) as AuthTokenPayload;
     const now = Math.floor(Date.now() / 1000);
-    if (!parsed.sub || !parsed.role || parsed.exp < now) {
+    if (!parsed.sub || !parsed.role || !parsed.tenantId || parsed.exp < now) {
       return null;
     }
     return parsed;
@@ -168,6 +261,7 @@ export function buildWhatsAppLink(params: {
   serviceName: string;
   animalType?: string | null;
   petName?: string | null;
+  isHomeVisit?: boolean;
   dayNameAr: string;
   appointmentDate: string;
   startTimeLabel: string;
@@ -179,14 +273,16 @@ export function buildWhatsAppLink(params: {
   const lines = [
     `السلام عليكم، تأكيد حجز موعد في *${params.clinicName}*`,
     `رقم المرجع: *${params.referenceCode}*`,
-    `النوع: ${params.mode === 'human' ? 'عيادة / رعاية بشرية' : 'عيادة بيطرية'}`,
+    `النوع: ${params.mode === 'human' ? 'القسم الطبي البشري' : 'القسم البيطري'}${params.isHomeVisit ? ' (زيارة منزلية)' : ''}`,
     `الاسم: ${params.customerName}`,
     `الموبايل: ${params.customerPhone}`,
-    params.mode === 'vet' && params.animalType ? `نوع الحيوان: ${params.animalType}${params.petName ? ` (${params.petName})` : ''}` : '',
+    params.mode === 'vet' && params.animalType
+      ? `نوع الحيوان: ${params.animalType}${params.petName ? ` (${params.petName})` : ''}`
+      : '',
     `الطبيب / المختص: ${params.providerName}`,
     `الخدمة / الزيارة: ${params.serviceName}`,
     `اليوم والتاريخ: ${params.dayNameAr} - ${params.appointmentDate}`,
-    `الساعة: ${params.startTimeLabel} (المدة: ${params.durationMinutes} دقيقة)`,
+    `التوقيت المقفل: ${params.startTimeLabel} (المدة: ${params.durationMinutes} دقيقة)`,
     `التكلفة: ${params.priceEgp} ج.م`,
     `العنوان: ${params.address}`,
   ].filter(Boolean);

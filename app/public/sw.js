@@ -1,4 +1,4 @@
-const CACHE_NAME = 'egypt-clinic-booking-v1';
+const CACHE_NAME = 'egypt-clinic-booking-v2';
 const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './privacy.html', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', (event) => {

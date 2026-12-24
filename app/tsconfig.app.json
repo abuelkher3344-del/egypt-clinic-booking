@@ -17,5 +17,9 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src"]
+  "include": [
+    "src",
+    "../core/tenant-isolation/types.ts",
+    "../core/tenant-isolation/browserTenantStore.ts"
+  ]
 }

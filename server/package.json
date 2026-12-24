@@ -1,6 +1,6 @@
 {
   "name": "egypt-clinic-booking-server",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "description": "Backend API server for Egypt Clinic & Veterinary Booking System with node:sqlite atomic anti-overlap locks, AES-256-GCM encryption, and RBAC",
